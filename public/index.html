@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aproved Art — Revisão Visual</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1 id="page-title" class="page-title">Carregando revisão...</h1>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="filter-group" role="tablist" aria-label="Filtrar feedbacks">
+          <button class="filter-btn active" data-filter="all">Todos (<span id="count-all">0</span>)</button>
+          <button class="filter-btn" data-filter="open">Abertos (<span id="count-open">0</span>)</button>
+          <button class="filter-btn" data-filter="resolved">Resolvidos (<span id="count-resolved">0</span>)</button>
+        </div>
+        <button id="refresh-btn" class="icon-btn" title="Atualizar feedbacks do Notion" aria-label="Atualizar">
+          ↻
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Canvas de Arte -->
+      <section id="canvas-area" class="canvas-area">
+        <div id="empty-config" class="state-card hidden">
+          <h2>Como usar este Embed no Notion</h2>
+          <p>Passe o <code>pageId</code> da demanda na URL (e opcionalmente <code>imgUrl</code> se a imagem não estiver anexada na página):</p>
+          <code>?pageId=SEU_PAGE_ID&amp;imgUrl=URL_DA_IMAGEM</code>
+          <form id="manual-form" class="manual-form">
+            <input type="text" id="manual-page-id" placeholder="Cole o Page ID do Notion" required />
+            <input type="url" id="manual-img-url" placeholder="URL da imagem (opcional se já estiver no Notion)" />
+            <button type="submit" class="btn-primary">Abrir Revisão</button>
+          </form>
+        </div>
+
+        <div id="error-banner" class="error-banner hidden"></div>
+
+        <div id="art-wrapper" class="art-wrapper hidden">
+          <div class="art-hint">Clique em qualquer ponto da arte para adicionar um ajuste</div>
+          <div id="image-stage" class="image-stage">
+            <img id="art-image" alt="Arte de e-mail marketing para revisão" draggable="false" />
+            <div id="pins-layer" class="pins-layer"></div>
+            <div id="draft-pin" class="pin pin-draft hidden">+</div>
+          </div>
+        </div>
+
+        <!-- Popover de Novo Comentário -->
+        <div id="pin-popover" class="pin-popover hidden" role="dialog" aria-label="Novo ajuste">
+          <div class="popover-header">
+            <span>Novo ajuste</span>
+            <button type="button" id="cancel-popover" class="close-btn" aria-label="Fechar">×</button>
+          </div>
+          <form id="pin-form">
+            <label class="field-label" for="pin-type">Tipo de ajuste</label>
+            <select id="pin-type" required>
+              <option value="Alterar Texto">Alterar Texto</option>
+              <option value="Trocar Imagem">Trocar Imagem</option>
+              <option value="Ajustar Cor/Layout">Ajustar Cor/Layout</option>
+              <option value="Remover">Remover</option>
+              <option value="Outro">Outro</option>
+            </select>
+
+            <label class="field-label" for="pin-comment">O que precisa ser ajustado?</label>
+            <textarea id="pin-comment" rows="3" placeholder="Ex: Trocar o título para 'Oferta Relâmpago'..." required></textarea>
+
+            <div class="popover-footer">
+              <button type="button" id="cancel-popover-btn" class="btn-ghost">Cancelar</button>
+              <button type="submit" id="submit-pin-btn" class="btn-primary">Salvar pino</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Lista Lateral de Feedbacks -->
+      <aside class="sidebar" aria-label="Lista de feedbacks">
+        <div class="sidebar-header">
+          <h2>Ajustes marcados</h2>
+        </div>
+        <div id="feedback-list" class="feedback-list">
+          <div class="empty-list">Nenhum ajuste marcado ainda.<br />Clique na arte para começar.</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

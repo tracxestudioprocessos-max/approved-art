@@ -1,0 +1,9 @@
+{
+  "name": "aproved-art",
+  "version": "1.0.0",
+  "description": "Micro-sistema de revisão visual de artes de e-mail marketing integrado ao Notion",
+  "type": "module",
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}
