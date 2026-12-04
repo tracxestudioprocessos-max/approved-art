@@ -8,22 +8,33 @@
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- Header -->
+    <!-- Topbar -->
     <header class="topbar">
       <div class="topbar-left">
         <span class="brand-dot" aria-hidden="true"></span>
         <h1 id="page-title" class="page-title">Carregando revisão...</h1>
       </div>
 
+      <!-- Seletor de múltiplas artes/versões -->
+      <div id="art-tabs" class="art-tabs hidden" role="tablist" aria-label="Versões da arte"></div>
+
       <div class="topbar-actions">
-        <div class="filter-group" role="tablist" aria-label="Filtrar feedbacks">
-          <button class="filter-btn active" data-filter="all">Todos (<span id="count-all">0</span>)</button>
-          <button class="filter-btn" data-filter="open">Abertos (<span id="count-open">0</span>)</button>
-          <button class="filter-btn" data-filter="resolved">Resolvidos (<span id="count-resolved">0</span>)</button>
-        </div>
-        <button id="refresh-btn" class="icon-btn" title="Atualizar feedbacks do Notion" aria-label="Atualizar">
-          ↻
+        <button id="author-btn" class="pill-btn" title="Definir seu nome nos comentários">
+          👤 <span id="author-label">Seu nome</span>
         </button>
+
+        <div class="zoom-group" aria-label="Controles de zoom">
+          <button id="zoom-out-btn" class="icon-btn" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
+          <button id="zoom-reset-btn" class="zoom-label" title="Restaurar 100%">100%</button>
+          <button id="zoom-in-btn" class="icon-btn" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+        </div>
+
+        <button id="toggle-pins-btn" class="icon-btn" title="Ocultar/Mostrar pinos" aria-label="Ocultar pinos">👁</button>
+        <button id="copy-link-btn" class="icon-btn" title="Copiar link da revisão" aria-label="Copiar link">🔗</button>
+        <button id="fullscreen-btn" class="icon-btn" title="Abrir em tela cheia" aria-label="Tela cheia">↗</button>
+        <button id="refresh-btn" class="icon-btn" title="Atualizar feedbacks do Notion" aria-label="Atualizar">↻</button>
+
+        <button id="approve-btn" class="btn-approve hidden">✓ Aprovar Arte</button>
       </div>
     </header>
 
@@ -32,9 +43,9 @@
       <!-- Canvas de Arte -->
       <section id="canvas-area" class="canvas-area">
         <div id="empty-config" class="state-card hidden">
-          <h2>Como usar este Embed no Notion</h2>
-          <p>Passe o <code>pageId</code> da demanda na URL (e opcionalmente <code>imgUrl</code> se a imagem não estiver anexada na página):</p>
-          <code>?pageId=SEU_PAGE_ID&amp;imgUrl=URL_DA_IMAGEM</code>
+          <h2>Como usar esta revisão no Notion</h2>
+          <p>Passe o <code>pageId</code> da demanda na URL (ou crie uma propriedade <strong>Formula</strong> no Notion com <code>"https://approved-art-v1.vercel.app/?pageId=" + id()</code>):</p>
+          <code>?pageId=SEU_PAGE_ID&amp;imgUrl=URL_OPCIONAL</code>
           <form id="manual-form" class="manual-form">
             <input type="text" id="manual-page-id" placeholder="Cole o Page ID do Notion" required />
             <input type="url" id="manual-img-url" placeholder="URL da imagem (opcional se já estiver no Notion)" />
@@ -43,13 +54,14 @@
         </div>
 
         <div id="error-banner" class="error-banner hidden"></div>
+        <div id="approval-banner" class="approval-banner hidden"></div>
 
         <div id="art-wrapper" class="art-wrapper hidden">
-          <div class="art-hint">Clique em qualquer ponto da arte para adicionar um ajuste</div>
+          <div class="art-hint">Clique na arte para adicionar um ajuste · Arraste qualquer pino para reposicionar</div>
           <div id="image-stage" class="image-stage">
             <img id="art-image" alt="Arte de e-mail marketing para revisão" draggable="false" />
             <div id="pins-layer" class="pins-layer"></div>
-            <div id="draft-pin" class="pin pin-draft hidden">+</div>
+            <div id="draft-pin" class="pin pin-draft hidden"><span>+</span></div>
           </div>
         </div>
 
@@ -60,6 +72,9 @@
             <button type="button" id="cancel-popover" class="close-btn" aria-label="Fechar">×</button>
           </div>
           <form id="pin-form">
+            <label class="field-label" for="pin-author-input">Seu nome (opcional)</label>
+            <input type="text" id="pin-author-input" placeholder="Ex: Maria (Cliente)" maxlength="32" />
+
             <label class="field-label" for="pin-type">Tipo de ajuste</label>
             <select id="pin-type" required>
               <option value="Alterar Texto">Alterar Texto</option>
@@ -83,7 +98,15 @@
       <!-- Lista Lateral de Feedbacks -->
       <aside class="sidebar" aria-label="Lista de feedbacks">
         <div class="sidebar-header">
-          <h2>Ajustes marcados</h2>
+          <div class="sidebar-title-row">
+            <h2>Ajustes marcados</h2>
+            <span id="art-scope-badge" class="scope-badge hidden"></span>
+          </div>
+          <div class="filter-group" role="tablist" aria-label="Filtrar feedbacks">
+            <button class="filter-btn active" data-filter="all">Todos (<span id="count-all">0</span>)</button>
+            <button class="filter-btn" data-filter="open">Abertos (<span id="count-open">0</span>)</button>
+            <button class="filter-btn" data-filter="resolved">Resolvidos (<span id="count-resolved">0</span>)</button>
+          </div>
         </div>
         <div id="feedback-list" class="feedback-list">
           <div class="empty-list">Nenhum ajuste marcado ainda.<br />Clique na arte para começar.</div>
@@ -91,6 +114,27 @@
       </aside>
     </main>
   </div>
+
+  <!-- Modal leve (Nome / Confirmação de Aprovação) -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Título</h3>
+        <button type="button" id="modal-close" class="close-btn" aria-label="Fechar">×</button>
+      </div>
+      <p id="modal-desc" class="modal-desc"></p>
+      <div id="modal-input-wrap" class="hidden">
+        <label class="field-label" for="modal-input">Seu nome</label>
+        <input type="text" id="modal-input" placeholder="Ex: Maria Silva" maxlength="32" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-cancel" class="btn-ghost">Cancelar</button>
+        <button type="button" id="modal-confirm" class="btn-primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script type="module" src="/app.js"></script>
 </body>
